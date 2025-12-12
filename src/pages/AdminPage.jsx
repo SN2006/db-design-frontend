@@ -327,11 +327,72 @@ function CoursesSection() {
     level: 'ПОЧАТКОВИЙ',
     duration: '',
   });
+  const [durationParts, setDurationParts] = useState({
+    years: 0,
+    months: 0,
+    days: 0,
+  });
   const [error, setError] = useState('');
   const [selectedCourse, setSelectedCourse] = useState(null);
   const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [availableTopics, setAvailableTopics] = useState([]);
   const [availableTeachers, setAvailableTeachers] = useState([]);
+
+  // Parse PostgreSQL interval format to parts (e.g., "1 year 2 mons 3 days" -> {years: 1, months: 2, days: 3})
+  const parseDuration = (duration) => {
+    if (!duration) return { years: 0, months: 0, days: 0 };
+
+    const result = { years: 0, months: 0, days: 0 };
+
+    // Match years (e.g., "1 year" or "2 years")
+    const yearMatch = duration.match(/(\d+)\s+years?/);
+    if (yearMatch) result.years = parseInt(yearMatch[1]);
+
+    // Match months (e.g., "2 mons")
+    const monthMatch = duration.match(/(\d+)\s+mons?/);
+    if (monthMatch) result.months = parseInt(monthMatch[1]);
+
+    // Match days (e.g., "3 days" or "1 day")
+    const dayMatch = duration.match(/(\d+)\s+days?/);
+    if (dayMatch) result.days = parseInt(dayMatch[1]);
+
+    return result;
+  };
+
+  // Convert duration parts to ISO 8601 format
+  const formatDuration = (parts) => {
+    const { years, months, days } = parts;
+    if (years === 0 && months === 0 && days === 0) return '';
+    let duration = 'P';
+    if (years > 0) duration += `${years}Y`;
+    if (months > 0) duration += `${months}M`;
+    if (days > 0) duration += `${days}D`;
+    return duration;
+  };
+
+  // Update duration parts and sync with formData
+  const handleDurationChange = (field, value) => {
+    const numValue = Math.max(0, parseInt(value) || 0);
+    const newParts = { ...durationParts, [field]: numValue };
+    setDurationParts(newParts);
+    setFormData({ ...formData, duration: formatDuration(newParts) });
+  };
+
+  // Display duration in readable format (e.g., "3 місяці 10 днів")
+  const displayDuration = (duration) => {
+    const parts = parseDuration(duration);
+    const result = [];
+    if (parts.years > 0) {
+      result.push(`${parts.years} ${parts.years === 1 ? 'рік' : parts.years < 5 ? 'роки' : 'років'}`);
+    }
+    if (parts.months > 0) {
+      result.push(`${parts.months} ${parts.months === 1 ? 'місяць' : parts.months < 5 ? 'місяці' : 'місяців'}`);
+    }
+    if (parts.days > 0) {
+      result.push(`${parts.days} ${parts.days === 1 ? 'день' : parts.days < 5 ? 'дні' : 'днів'}`);
+    }
+    return result.length > 0 ? result.join(' ') : 'Не вказано';
+  };
 
   useEffect(() => {
     loadCourses();
@@ -359,6 +420,7 @@ function CoursesSection() {
       const response = await coursesAPI.create(formData);
       if (response.ok) {
         setFormData({ name: '', description: '', level: 'ПОЧАТКОВИЙ', duration: '' });
+        setDurationParts({ years: 0, months: 0, days: 0 });
         setShowCreateForm(false);
         loadCourses();
       } else {
@@ -380,6 +442,7 @@ function CoursesSection() {
       if (response.ok) {
         setEditingCourse(null);
         setFormData({ name: '', description: '', level: 'ПОЧАТКОВИЙ', duration: '' });
+        setDurationParts({ years: 0, months: 0, days: 0 });
         loadCourses();
       } else {
         const errorData = await response.json();
@@ -487,6 +550,7 @@ function CoursesSection() {
             setShowCreateForm(!showCreateForm);
             setEditingCourse(null);
             setFormData({ name: '', description: '', level: 'ПОЧАТКОВИЙ', duration: '' });
+            setDurationParts({ years: 0, months: 0, days: 0 });
             setError('');
           }}
           className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition"
@@ -538,16 +602,49 @@ function CoursesSection() {
             <option value="ПРОСУНУТИЙ">Просунутий</option>
             <option value="ПРОФЕСІЙНИЙ">Професійний</option>
           </select>
-          <input
-            type="text"
-            placeholder="Тривалість (наприклад: P3M10D)"
-            value={formData.duration}
-            onChange={(e) => setFormData({ ...formData, duration: e.target.value })}
-            className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
-            required
-          />
-          <div className="text-sm text-gray-600">
-            Формат тривалості: P[years]Y[months]M[days]D (наприклад: P3M10D = 3 місяці 10 днів)
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Тривалість курсу</label>
+            <div className="grid grid-cols-3 gap-4">
+              <div>
+                <label htmlFor="years" className="block text-xs text-gray-600 mb-1">Роки</label>
+                <input
+                  type="number"
+                  id="years"
+                  min="0"
+                  value={durationParts.years}
+                  onChange={(e) => handleDurationChange('years', e.target.value)}
+                  className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+              <div>
+                <label htmlFor="months" className="block text-xs text-gray-600 mb-1">Місяці</label>
+                <input
+                  type="number"
+                  id="months"
+                  min="0"
+                  max="11"
+                  value={durationParts.months}
+                  onChange={(e) => handleDurationChange('months', e.target.value)}
+                  className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+              <div>
+                <label htmlFor="days" className="block text-xs text-gray-600 mb-1">Дні</label>
+                <input
+                  type="number"
+                  id="days"
+                  min="0"
+                  max="30"
+                  value={durationParts.days}
+                  onChange={(e) => handleDurationChange('days', e.target.value)}
+                  className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+            </div>
+            {formData.duration && (
+              <p className="text-xs text-gray-500 mt-2">ISO формат: {formData.duration}</p>
+            )}
           </div>
           <div className="flex space-x-2">
             <button
@@ -562,6 +659,7 @@ function CoursesSection() {
                 setEditingCourse(null);
                 setShowCreateForm(false);
                 setFormData({ name: '', description: '', level: 'ПОЧАТКОВИЙ', duration: '' });
+                setDurationParts({ years: 0, months: 0, days: 0 });
                 setError('');
               }}
               className="bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded-lg transition"
@@ -594,7 +692,7 @@ function CoursesSection() {
                   {course.name}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{course.level}</td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{course.duration}</td>
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{displayDuration(course.duration)}</td>
                 <td className="px-6 py-4 whitespace-nowrap text-right text-sm space-x-2">
                   <button
                     onClick={() => handleViewDetails(course.name)}
@@ -611,6 +709,7 @@ function CoursesSection() {
                         level: course.level,
                         duration: course.duration,
                       });
+                      setDurationParts(parseDuration(course.duration));
                       setShowCreateForm(false);
                       setError('');
                     }}
@@ -656,7 +755,8 @@ function CoursesSection() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700">Тривалість</label>
-                <p className="mt-1 text-sm text-gray-900">{selectedCourse.duration}</p>
+                <p className="mt-1 text-sm text-gray-900">{displayDuration(selectedCourse.duration)}</p>
+                <p className="mt-1 text-xs text-gray-500">ISO формат: {selectedCourse.duration}</p>
               </div>
             </div>
             <div>
