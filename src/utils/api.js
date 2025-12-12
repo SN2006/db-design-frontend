@@ -1,5 +1,13 @@
 const API_BASE_URL = 'http://localhost:8080';
 
+const getAuthHeaders = () => {
+  const token = storage.getToken();
+  return {
+    'Content-Type': 'application/json',
+    ...(token && { 'Authorization': token }),
+  };
+};
+
 export const authAPI = {
   login: async (credentials) => {
     const response = await fetch(`${API_BASE_URL}/auth/login`, {
@@ -35,6 +43,229 @@ export const authAPI = {
   },
 };
 
+export const topicsAPI = {
+  getAll: async () => {
+    const response = await fetch(`${API_BASE_URL}/topics`, {
+      headers: getAuthHeaders(),
+    });
+    return response;
+  },
+
+  getById: async (id) => {
+    const response = await fetch(`${API_BASE_URL}/topics/${id}`, {
+      headers: getAuthHeaders(),
+    });
+    return response;
+  },
+
+  create: async (topicData) => {
+    const response = await fetch(`${API_BASE_URL}/topics`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(topicData),
+    });
+    return response;
+  },
+
+  update: async (id, topicData) => {
+    const response = await fetch(`${API_BASE_URL}/topics/${id}`, {
+      method: 'PUT',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(topicData),
+    });
+    return response;
+  },
+
+  delete: async (id) => {
+    const response = await fetch(`${API_BASE_URL}/topics/${id}`, {
+      method: 'DELETE',
+      headers: getAuthHeaders(),
+    });
+    return response;
+  },
+
+  getNotRelatedToCourse: async (courseId) => {
+    const response = await fetch(`${API_BASE_URL}/topics/not-related-to-course/${courseId}`, {
+      headers: getAuthHeaders(),
+    });
+    return response;
+  },
+};
+
+export const coursesAPI = {
+  getAll: async () => {
+    const response = await fetch(`${API_BASE_URL}/courses`, {
+      headers: getAuthHeaders(),
+    });
+    return response;
+  },
+
+  getByName: async (name) => {
+    const response = await fetch(`${API_BASE_URL}/courses/by-name/${encodeURIComponent(name)}`, {
+      headers: getAuthHeaders(),
+    });
+    return response;
+  },
+
+  create: async (courseData) => {
+    const response = await fetch(`${API_BASE_URL}/courses`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(courseData),
+    });
+    return response;
+  },
+
+  update: async (name, courseData) => {
+    const response = await fetch(`${API_BASE_URL}/courses/by-name/${encodeURIComponent(name)}`, {
+      method: 'PUT',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(courseData),
+    });
+    return response;
+  },
+
+  delete: async (name) => {
+    const response = await fetch(`${API_BASE_URL}/courses/by-name/${encodeURIComponent(name)}`, {
+      method: 'DELETE',
+      headers: getAuthHeaders(),
+    });
+    return response;
+  },
+
+  addTopic: async (courseName, topicName) => {
+    const response = await fetch(`${API_BASE_URL}/courses/by-name/${encodeURIComponent(courseName)}/topics/add/${encodeURIComponent(topicName)}`, {
+      method: 'PATCH',
+      headers: getAuthHeaders(),
+    });
+    return response;
+  },
+
+  removeTopic: async (courseName, topicName) => {
+    const response = await fetch(`${API_BASE_URL}/courses/by-name/${encodeURIComponent(courseName)}/topics/delete/${encodeURIComponent(topicName)}`, {
+      method: 'PATCH',
+      headers: getAuthHeaders(),
+    });
+    return response;
+  },
+
+  addTeacher: async (courseName, teacherId) => {
+    const response = await fetch(`${API_BASE_URL}/courses/by-name/${encodeURIComponent(courseName)}/teachers/add/${encodeURIComponent(teacherId)}`, {
+      method: 'PATCH',
+      headers: getAuthHeaders(),
+    });
+    return response;
+  },
+
+  removeTeacher: async (courseName, teacherId) => {
+    const response = await fetch(`${API_BASE_URL}/courses/by-name/${encodeURIComponent(courseName)}/teachers/delete/${encodeURIComponent(teacherId)}`, {
+      method: 'PATCH',
+      headers: getAuthHeaders(),
+    });
+    return response;
+  },
+};
+
+export const teachersAPI = {
+  getAll: async () => {
+    const response = await fetch(`${API_BASE_URL}/teachers`, {
+      headers: getAuthHeaders(),
+    });
+    return response;
+  },
+
+  getById: async (id) => {
+    const response = await fetch(`${API_BASE_URL}/teachers/${id}`, {
+      headers: getAuthHeaders(),
+    });
+    return response;
+  },
+
+  getNotRelatedToCourse: async (courseId) => {
+    const response = await fetch(`${API_BASE_URL}/teachers/not-related-to-course/${courseId}`, {
+      headers: getAuthHeaders(),
+    });
+    return response;
+  },
+};
+
+export const groupsAPI = {
+  getAll: async () => {
+    const response = await fetch(`${API_BASE_URL}/groups`, {
+      headers: getAuthHeaders(),
+    });
+    return response;
+  },
+
+  create: async (groupData) => {
+    const response = await fetch(`${API_BASE_URL}/groups`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(groupData),
+    });
+    return response;
+  },
+
+  finish: async (groupId) => {
+    const response = await fetch(`${API_BASE_URL}/groups/${groupId}/finish`, {
+      method: 'PATCH',
+      headers: getAuthHeaders(),
+    });
+    return response;
+  },
+};
+
+export const schedulesAPI = {
+  getAll: async () => {
+    const response = await fetch(`${API_BASE_URL}/schedules`, {
+      headers: getAuthHeaders(),
+    });
+    return response;
+  },
+
+  getByGroup: async (groupId) => {
+    const response = await fetch(`${API_BASE_URL}/schedules/by-group/${groupId}`, {
+      headers: getAuthHeaders(),
+    });
+    return response;
+  },
+
+  create: async (scheduleData) => {
+    const response = await fetch(`${API_BASE_URL}/schedules`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(scheduleData),
+    });
+    return response;
+  },
+};
+
+export const homeworksAPI = {
+  getByGroup: async (groupId) => {
+    const response = await fetch(`${API_BASE_URL}/homeworks/by-group/${groupId}`, {
+      headers: getAuthHeaders(),
+    });
+    return response;
+  },
+
+  delete: async (homeworkId) => {
+    const response = await fetch(`${API_BASE_URL}/homeworks/${homeworkId}`, {
+      method: 'DELETE',
+      headers: getAuthHeaders(),
+    });
+    return response;
+  },
+};
+
+export const lessonsAPI = {
+  getAll: async () => {
+    const response = await fetch(`${API_BASE_URL}/lessons`, {
+      headers: getAuthHeaders(),
+    });
+    return response;
+  },
+};
+
 export const storage = {
   setUser: (userData) => {
     localStorage.setItem('user', JSON.stringify(userData));
@@ -53,6 +284,10 @@ export const storage = {
   clearAuth: () => {
     localStorage.removeItem('user');
     localStorage.removeItem('token');
+  },
+
+  logout: () => {
+    storage.clearAuth();
   },
 };
 

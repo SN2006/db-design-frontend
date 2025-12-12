@@ -31,7 +31,19 @@ function LoginPage() {
       if (response.ok) {
         storage.setUser(data);
 
-        navigate('/');
+        switch (data.role) {
+          case 'ADMIN':
+            navigate('/admin');
+            break;
+          case 'TEACHER':
+            navigate('/teacher');
+            break;
+          case 'STUDENT':
+            navigate('/student');
+            break;
+          default:
+            navigate('/');
+        }
       } else {
         setError(data.message || 'Помилка входу');
       }
@@ -103,7 +115,7 @@ function LoginPage() {
           <div className="mt-6 text-center">
             <p className="text-gray-600">
               Ще не маєте облікового запису?{' '}
-              <Link to="/" className="text-blue-600 hover:text-blue-700 font-semibold">
+              <Link to="/register" className="text-blue-600 hover:text-blue-700 font-semibold">
                 Зареєструватися
               </Link>
             </p>
