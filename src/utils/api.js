@@ -107,6 +107,13 @@ export const coursesAPI = {
     return response;
   },
 
+  getGroups: async (name) => {
+    const response = await fetch(`${API_BASE_URL}/courses/by-name/${encodeURIComponent(name)}/groups`, {
+      headers: getAuthHeaders(),
+    });
+    return response;
+  },
+
   create: async (courseData) => {
     const response = await fetch(`${API_BASE_URL}/courses`, {
       method: 'POST',
@@ -197,8 +204,44 @@ export const groupsAPI = {
     return response;
   },
 
+  getAvailable: async () => {
+    const response = await fetch(`${API_BASE_URL}/groups/available`, {
+      headers: getAuthHeaders(),
+    });
+    return response;
+  },
+
   getMyGroups: async () => {
     const response = await fetch(`${API_BASE_URL}/groups/teacher/my`, {
+      headers: getAuthHeaders(),
+    });
+    return response;
+  },
+
+  getMyStudentGroups: async () => {
+    const response = await fetch(`${API_BASE_URL}/groups/student/my`, {
+      headers: getAuthHeaders(),
+    });
+    return response;
+  },
+
+  join: async (groupId) => {
+    const response = await fetch(`${API_BASE_URL}/groups/${groupId}/join`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+    });
+    return response;
+  },
+
+  getTeachers: async (groupId) => {
+    const response = await fetch(`${API_BASE_URL}/groups/${groupId}/teachers`, {
+      headers: getAuthHeaders(),
+    });
+    return response;
+  },
+
+  getRating: async (groupId) => {
+    const response = await fetch(`${API_BASE_URL}/groups/${groupId}/rating`, {
       headers: getAuthHeaders(),
     });
     return response;
@@ -324,6 +367,22 @@ export const homeworkSolutionsAPI = {
     return response;
   },
 
+  getMyByHomework: async (homeworkId) => {
+    const response = await fetch(`${API_BASE_URL}/homework-solutions/by-homework/${homeworkId}/my`, {
+      headers: getAuthHeaders(),
+    });
+    return response;
+  },
+
+  submit: async (solutionData) => {
+    const response = await fetch(`${API_BASE_URL}/homework-solutions`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(solutionData),
+    });
+    return response;
+  },
+
   evaluate: async (solutionId, evaluationData) => {
     const response = await fetch(`${API_BASE_URL}/homework-solutions/${solutionId}/evaluate`, {
       method: 'PATCH',
@@ -337,6 +396,15 @@ export const homeworkSolutionsAPI = {
 export const studentsAPI = {
   getById: async (id) => {
     const response = await fetch(`${API_BASE_URL}/students/${id}`, {
+      headers: getAuthHeaders(),
+    });
+    return response;
+  },
+};
+
+export const certificatesAPI = {
+  getMyCertificates: async () => {
+    const response = await fetch(`${API_BASE_URL}/certificates/student/my`, {
       headers: getAuthHeaders(),
     });
     return response;
